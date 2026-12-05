@@ -3302,6 +3302,29 @@ function renderExpenseForm(slot, ctx, existing, onClose, opts = {}) {
     }
   }
 
+  // Um valor mudado no pop-up redesenha-o (os totais por pessoa), mas o
+  // «change» dispara antes de o foco passar ao campo seguinte — as setas por
+  // cima do teclado do iPhone. Redesenhar ali apagava o campo para onde se
+  // ia e o teclado fechava. Espera-se que o foco assente, redesenha-se e o
+  // foco volta ao mesmo campo no painel novo; com o teclado já fechado
+  // («OK», tocar fora), não há foco a devolver e fica fechado.
+  const CAMPOS_FOLHA = ["data-pct", "data-weight", "data-exact", "data-payer-amount"];
+  function redesenharNoCampo() {
+    setTimeout(() => {
+      if (!slot.isConnected) return;
+      const a = document.activeElement;
+      const k = a && slot.contains(a) && CAMPOS_FOLHA.find(n => a.hasAttribute(n));
+      const sel = k ? `[${k}="${CSS.escape(a.getAttribute(k))}"]` : null;
+      draw();
+      const $c = sel && slot.querySelector(sel);
+      if (!$c) return;
+      $c.focus({ preventScroll: true });
+      // como ao saltar de campo com o Tab: o valor fica todo selecionado e
+      // o que se escreve substitui-o (sem isto o cursor ia para o início)
+      $c.select();
+    });
+  }
+
   function draw() {
     if (isOccurrence && !occChoiceDone) return drawOccChoice();
     const cur = group.currency;
@@ -3948,8 +3971,12 @@ function renderExpenseForm(slot, ctx, existing, onClose, opts = {}) {
           });
       };
     });
+    // o valor guarda-se logo ao escrever: tocar em «Concluir» com o teclado
+    // aberto fecha o painel sem o campo chegar a disparar o «change»
     slot.querySelectorAll("[data-payer-amount]").forEach(inp => {
-      inp.onchange = () => { state.payerAmounts[inp.dataset.payerAmount] = toCents(inp.value); draw(); };
+      const aplicar = () => { state.payerAmounts[inp.dataset.payerAmount] = toCents(inp.value); };
+      inp.oninput = () => { if (inp.value !== "") aplicar(); };
+      inp.onchange = () => { aplicar(); redesenharNoCampo(); };
     });
     slot.querySelector("#x-dist-payers")?.addEventListener("click", () => { distributePayersEqually(); draw(); });
     // desligar «Pagaram vários» com vários escolhidos: fica quem pôs mais
@@ -4014,7 +4041,9 @@ function renderExpenseForm(slot, ctx, existing, onClose, opts = {}) {
       };
     });
     slot.querySelectorAll("[data-weight]").forEach(inp => {
-      inp.onchange = () => { state.weights[inp.dataset.weight] = parseFloat(inp.value) || 0; draw(); };
+      const aplicar = () => { state.weights[inp.dataset.weight] = parseFloat(inp.value) || 0; };
+      inp.oninput = () => { if (inp.value !== "") aplicar(); };
+      inp.onchange = () => { aplicar(); redesenharNoCampo(); };
     });
     // duas pessoas: o que uma perde a outra ganha — em percentagem ou em
     // valores exatos. O campo da outra acerta-se logo enquanto se escreve.
@@ -4032,7 +4061,7 @@ function renderExpenseForm(slot, ctx, existing, onClose, opts = {}) {
         return v;
       };
       inp.oninput = () => { if (inp.value !== "") aplicar(); };
-      inp.onchange = () => { aplicar(); draw(); };
+      inp.onchange = () => { aplicar(); redesenharNoCampo(); };
     });
     slot.querySelectorAll("[data-exact]").forEach(inp => {
       const aplicar = () => {
@@ -4046,7 +4075,7 @@ function renderExpenseForm(slot, ctx, existing, onClose, opts = {}) {
         }
       };
       inp.oninput = () => { if (inp.value !== "") aplicar(); };
-      inp.onchange = () => { aplicar(); draw(); };
+      inp.onchange = () => { aplicar(); redesenharNoCampo(); };
     });
   }
 
