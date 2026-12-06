@@ -2413,6 +2413,18 @@ button.soft:hover { filter: none; background: var(--chip-pos-bg); }
   overflow: hidden;
 }
 .xp-folha.entra { animation: xp-sobe .28s cubic-bezier(.22, 1, .36, 1); }
+/* Teclado aberto (ver teclado.js): no iPhone o teclado fica por cima da
+   página em vez de a encolher, e o painel ficava tapado com o campo onde se
+   escreve. Assim o pop-up ocupa só a parte do ecrã que se vê e o painel
+   fica logo acima do teclado, com o corpo a fazer scroll. */
+html.teclado-aberto .xp-scrim {
+  top: var(--vv-top, 0px);
+  bottom: auto;
+  height: var(--vv-h, 100%);
+}
+html.teclado-aberto .xp-folha { max-height: min(760px, calc(100% - env(safe-area-inset-top) - .5rem)); }
+/* o teclado já tapa a barra do iPhone: não é preciso deixar-lhe espaço */
+html.teclado-aberto .xp-folha-b { padding-bottom: 1.2rem; }
 @keyframes xp-sobe { from { transform: translateY(18%); } to { transform: none; } }
 .xp-folha-h { flex: none; padding: .55rem 1.15rem .65rem; border-bottom: 1px solid var(--xp-line); }
 .xp-grab { display: block; width: 38px; height: 4px; margin: 0 auto .75rem; border-radius: 999px; background: var(--border); }
