@@ -8,7 +8,7 @@
    Pedidos a outras origens (API do Supabase) passam direto, sem cache. */
 "use strict";
 
-const CACHE = "splitwisely-v30";
+const CACHE = "splitwisely-v31";
 const SHELL = [
   "./",
   "./index.html",

@@ -2413,18 +2413,6 @@ button.soft:hover { filter: none; background: var(--chip-pos-bg); }
   overflow: hidden;
 }
 .xp-folha.entra { animation: xp-sobe .28s cubic-bezier(.22, 1, .36, 1); }
-/* Teclado aberto (ver teclado.js): no iPhone o teclado fica por cima da
-   página em vez de a encolher, e o painel ficava tapado com o campo onde se
-   escreve. Assim o pop-up ocupa só a parte do ecrã que se vê e o painel
-   fica logo acima do teclado, com o corpo a fazer scroll. */
-html.teclado-aberto .xp-scrim {
-  top: var(--vv-top, 0px);
-  bottom: auto;
-  height: var(--vv-h, 100%);
-}
-html.teclado-aberto .xp-folha { max-height: min(760px, calc(100% - env(safe-area-inset-top) - .5rem)); }
-/* o teclado já tapa a barra do iPhone: não é preciso deixar-lhe espaço */
-html.teclado-aberto .xp-folha-b { padding-bottom: 1.2rem; }
 @keyframes xp-sobe { from { transform: translateY(18%); } to { transform: none; } }
 .xp-folha-h { flex: none; padding: .55rem 1.15rem .65rem; border-bottom: 1px solid var(--xp-line); }
 .xp-grab { display: block; width: 38px; height: 4px; margin: 0 auto .75rem; border-radius: 999px; background: var(--border); }
@@ -3267,3 +3255,39 @@ button.outline.ai-home-btn .ico { color: var(--gold-accent); }
 .ai-fat[open] .ai-fat-ver::after { content: "Esconder"; }
 .ai-fat-img { padding: 0 .6rem .7rem; text-align: center; }
 .ai-fat-img img { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+
+/* ================================================================ o ecrã que se vê */
+/* No iPhone (Safari, Chrome ou a app instalada) o teclado fica por cima da
+   página em vez de a encolher, e o que é fixo arruma-se pelo ecrã inteiro:
+   o painel que sobe de baixo ficava tapado com o campo onde se escreve. E
+   depois de o teclado fechar, o iOS 26 às vezes deixa o ecrã desviado. O
+   teclado.js liga no <html> as classes e diz onde está a parte visível
+   (--vv-top, --vv-h, e --vv-bottom = quanto do fundo fica escondido):
+   - .vv-segue: os pop-ups, os painéis, o relatório e o aviso ocupam só o
+     que se vê, por cima do teclado;
+   - .teclado-aberto: o painel não passa da altura que sobra;
+   - .ecra-desviado (sem teclado): a barra de baixo e o botão flutuante
+     também acertam. Com o teclado aberto ficam onde estão.
+   Sem as classes fica tudo como sempre. */
+html.vv-segue .modal-backdrop,
+html.vv-segue .xp-scrim,
+html.vv-segue #rptOverlay {
+  top: var(--vv-top, 0px) !important;
+  bottom: auto !important;
+  height: var(--vv-h, 100%) !important;
+}
+/* O desfoque do fundo do pop-up faz dele a referência do que é fixo lá
+   dentro (o painel que sobe): o --vv-top contava duas vezes. No telemóvel o
+   pop-up ocupa o ecrã todo e o desfoque nem se vê. */
+html.vv-segue .modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.teclado-aberto .xp-folha { max-height: min(760px, calc(100% - env(safe-area-inset-top) - .5rem)); }
+/* o teclado já tapa a barra do iPhone: não é preciso deixar-lhe espaço */
+html.teclado-aberto .xp-folha-b { padding-bottom: 1.2rem; }
+html.vv-segue .toast { bottom: calc(1.2rem + env(safe-area-inset-bottom) + var(--vv-bottom, 0px)); }
+html.ecra-desviado body:has(.bottom-nav) .toast {
+  bottom: calc(var(--nav-h) + 1rem + env(safe-area-inset-bottom) + var(--vv-bottom, 0px));
+}
+html.ecra-desviado .bottom-nav { bottom: var(--vv-bottom, 0px); }
+html.ecra-desviado .fab-sec {
+  bottom: calc(1.3rem + 58px + .7rem + env(safe-area-inset-bottom) + var(--vv-bottom, 0px));
+}
